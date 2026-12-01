@@ -1,7 +1,13 @@
 
 <?php
 
+session_start();
+
 require_once 'classes/Buku.php';
+require_once 'classes/Authorization.php';
+
+$akses = new Authorization();
+$akses->requireRole(['admin']);
 
 $buku = new Buku();
 
@@ -31,7 +37,7 @@ if (isset($_POST['update'])) {
         exit;
     }
 
-    echo "Gagal mengubah data buku.";
+    $pesan = "Gagal mengubah data buku.";
 }
 ?>
 
@@ -40,39 +46,53 @@ if (isset($_POST['update'])) {
 <head>
     <meta charset="UTF-8">
     <title>Edit Buku</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>Edit Data Buku</h1>
+<div class="dashboard">
 
-<form method="POST">
+    <h1>Edit Data Buku</h1>
+    <p>Silakan ubah informasi buku di bawah ini.</p>
 
-    <label>Judul Buku</label><br>
-    <input type="text" name="judul"
-        value="<?= htmlspecialchars($data['judul']); ?>"
-        required>
+    <div class="form-buku">
 
-    <br><br>
+        <?php if (isset($pesan)) : ?>
+            <p class="error-message">
+                <?= htmlspecialchars($pesan); ?>
+            </p>
+        <?php endif; ?>
 
-    <label>Penulis</label><br>
-    <input type="text" name="penulis"
-        value="<?= htmlspecialchars($data['penulis']); ?>"
-        required>
+        <form method="POST">
 
-    <br><br>
+            <label>Judul Buku</label>
+            <input type="text" name="judul"
+                value="<?= htmlspecialchars($data['judul']); ?>"
+                required>
 
-    <label>Stok</label><br>
-    <input type="number" name="stok"
-        value="<?= $data['stok']; ?>"
-        min="0" required>
+            <label>Penulis</label>
+            <input type="text" name="penulis"
+                value="<?= htmlspecialchars($data['penulis']); ?>"
+                required>
 
-    <br><br>
+            <label>Stok</label>
+            <input type="number" name="stok"
+                value="<?= $data['stok']; ?>"
+                min="0" required>
 
-    <button type="submit" name="update">
-        Simpan Perubahan
-    </button>
+            <button type="submit" name="update">
+                Simpan Perubahan
+            </button>
 
-</form>
+        </form>
+
+    </div>
+
+    <a class="logout" href="buku.php">
+        Kembali ke Data Buku
+    </a>
+
+</div>
 
 </body>
 </html>

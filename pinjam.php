@@ -1,8 +1,14 @@
 
 <?php
 
+session_start();
+
 require_once 'classes/Peminjaman.php';
 require_once 'config/Database.php';
+require_once 'classes/Authorization.php';
+
+$akses = new Authorization();
+$akses->requireRole(['anggota']);
 
 $db = new Database();
 $conn = $db->getConnection();
@@ -10,7 +16,8 @@ $conn = $db->getConnection();
 $peminjaman = new Peminjaman();
 
 if (isset($_POST['pinjam'])) {
-    $user_id = (int) $_POST['user_id'];
+
+    $user_id = (int) $_SESSION['id'];
     $buku_id = (int) $_POST['buku_id'];
 
     if ($peminjaman->pinjamBuku($user_id, $buku_id)) {
@@ -19,10 +26,6 @@ if (isset($_POST['pinjam'])) {
         $pesan = "Peminjaman gagal atau stok habis!";
     }
 }
-
-$anggota = $conn->query(
-    "SELECT * FROM users WHERE role = 'anggota'"
-);
 
 $buku = $conn->query(
     "SELECT * FROM buku WHERE stok > 0"
@@ -37,76 +40,81 @@ $riwayat = $peminjaman->tampilkanPeminjaman();
 <head>
     <meta charset="UTF-8">
     <title>Peminjaman Buku</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>Peminjaman Buku</h1>
+<div class="dashboard">
 
-<?php if (isset($pesan)) : ?>
-    <p><?= htmlspecialchars($pesan); ?></p>
-<?php endif; ?>
+    <h1>Perpustakaan</h1>
+    <h2>Peminjaman Buku</h2>
 
-<form method="POST">
+    <div class="welcome">
+        <p>Selamat datang, <?= htmlspecialchars($_SESSION['nama']); ?>!</p>
+        <p>Silakan pilih buku yang ingin kamu pinjam.</p>
+    </div>
 
-    <label>Nama Anggota:</label>
-    <select name="user_id" required>
-        <?php while ($u = $anggota->fetch_assoc()) : ?>
-            <option value="<?= $u['id']; ?>">
-                <?= htmlspecialchars($u['nama']); ?>
-            </option>
-        <?php endwhile; ?>
-    </select>
+    <?php if (isset($pesan)) : ?>
+        <p class="error-message">
+            <?= htmlspecialchars($pesan); ?>
+        </p>
+    <?php endif; ?>
 
-    <br><br>
+    <div class="form-buku">
 
-    <label>Pilih Buku:</label>
-    <select name="buku_id" required>
-        <?php while ($b = $buku->fetch_assoc()) : ?>
-            <option value="<?= $b['id']; ?>">
-                <?= htmlspecialchars($b['judul']); ?>
-                (Stok: <?= $b['stok']; ?>)
-            </option>
-        <?php endwhile; ?>
-    </select>
+        <h3>Form Peminjaman</h3>
 
-    <br><br>
+        <form method="POST">
 
-    <button type="submit" name="pinjam">
-        Pinjam Buku
-    </button>
+            <label>Pilih Buku</label>
 
-</form>
+            <select name="buku_id" required>
+                <?php while ($b = $buku->fetch_assoc()) : ?>
+                    <option value="<?= $b['id']; ?>">
+                        <?= htmlspecialchars($b['judul']); ?>
+                        (Stok: <?= $b['stok']; ?>)
+                    </option>
+                <?php endwhile; ?>
+            </select>
 
-<hr>
+            <button type="submit" name="pinjam">
+                Pinjam Buku
+            </button>
 
-<h2>Riwayat Peminjaman</h2>
+        </form>
 
-<table border="1" cellpadding="10">
-    <tr>
-        <th>No</th>
-        <th>Nama Anggota</th>
-        <th>Judul Buku</th>
-        <th>Tanggal Pinjam</th>
-        <th>Status</th>
-    </tr>
+    </div>
 
-    <?php $no = 1; ?>
+    <h3>Riwayat Peminjaman</h3>
 
-    <?php while ($row = $riwayat->fetch_assoc()) : ?>
+    <table>
         <tr>
-            <td><?= $no++; ?></td>
-            <td><?= htmlspecialchars($row['nama']); ?></td>
-            <td><?= htmlspecialchars($row['judul']); ?></td>
-            <td><?= $row['tanggal_pinjam']; ?></td>
-            <td><?= htmlspecialchars($row['status']); ?></td>
+            <th>No</th>
+            <th>Nama Anggota</th>
+            <th>Judul Buku</th>
+            <th>Tanggal Pinjam</th>
+            <th>Status</th>
         </tr>
-    <?php endwhile; ?>
 
-</table>
+        <?php $no = 1; ?>
 
-<br>
+        <?php while ($row = $riwayat->fetch_assoc()) : ?>
+            <tr>
+                <td><?= $no++; ?></td>
+                <td><?= htmlspecialchars($row['nama']); ?></td>
+                <td><?= htmlspecialchars($row['judul']); ?></td>
+                <td><?= htmlspecialchars($row['tanggal_pinjam']); ?></td>
+                <td><?= htmlspecialchars($row['status']); ?></td>
+            </tr>
+        <?php endwhile; ?>
 
-<a href="buku.php">Kembali ke Data Buku</a>
+    </table>
+
+    <a class="logout" href="lihat_buku.php">
+        Kembali ke Daftar Buku
+    </a>
+
+</div>
 
 </body>
 </html>

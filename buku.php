@@ -1,6 +1,12 @@
 
 <?php
+session_start();
+
 require_once 'classes/Buku.php';
+require_once 'classes/Authorization.php';
+
+$akses = new Authorization();
+$akses->requireRole(['admin']);
 
 $buku = new Buku();
 
@@ -29,67 +35,82 @@ $dataBuku = $buku->tampilkanBuku();
 <head>
     <meta charset="UTF-8">
     <title>Data Buku</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>Perpustakaan</h1>
-<h2>Data Buku</h2>
+<div class="dashboard">
 
-<form method="POST">
-    <input type="text" name="judul"
-           placeholder="Judul Buku" required>
+    <h1>Perpustakaan</h1>
+    <h2>Data Buku</h2>
 
-    <input type="text" name="penulis"
-           placeholder="Nama Penulis" required>
+    <div class="form-buku">
+        <h3>Tambah Buku Baru</h3>
 
-    <input type="number" name="stok"
-           placeholder="Stok Buku" min="0" required>
+        <form method="POST">
 
-    <button type="submit" name="tambah">
-        Tambah Buku
-    </button>
-</form>
+            <label>Judul Buku</label>
+            <input type="text" name="judul"
+                   placeholder="Masukkan judul buku" required>
 
-<hr>
+            <label>Nama Penulis</label>
+            <input type="text" name="penulis"
+                   placeholder="Masukkan nama penulis" required>
 
-<table border="1" cellpadding="10">
-    <tr>
-        <th>No</th>
-        <th>Judul Buku</th>
-        <th>Penulis</th>
-        <th>Stok</th>
-        <th>Aksi</th>
-    </tr>
+            <label>Stok Buku</label>
+            <input type="number" name="stok"
+                   placeholder="Masukkan jumlah stok"
+                   min="0" required>
 
-    <?php $no = 1; ?>
+            <button type="submit" name="tambah">
+                + Tambah Buku
+            </button>
 
-    <?php while ($row = $dataBuku->fetch_assoc()) : ?>
-    <tr>
-        <td><?= $no++; ?></td>
-        <td><?= htmlspecialchars($row['judul']); ?></td>
-        <td><?= htmlspecialchars($row['penulis']); ?></td>
-        <td><?= $row['stok']; ?></td>
+        </form>
+    </div>
 
-        <td>
-            <a href="edit_buku.php?id=<?= $row['id']; ?>">
-                Edit
-            </a>
+    <h3>Daftar Koleksi Buku</h3>
 
-            |
+    <table>
+        <tr>
+            <th>No</th>
+            <th>Judul Buku</th>
+            <th>Penulis</th>
+            <th>Stok</th>
+            <th>Aksi</th>
+        </tr>
 
-            <a href="buku.php?hapus=<?= $row['id']; ?>"
-               onclick="return confirm('Hapus buku ini?')">
-                Hapus
-            </a>
-        </td>
-    </tr>
-    <?php endwhile; ?>
+        <?php $no = 1; ?>
 
-</table>
+        <?php while ($row = $dataBuku->fetch_assoc()) : ?>
+        <tr>
+            <td><?= $no++; ?></td>
+            <td><?= htmlspecialchars($row['judul']); ?></td>
+            <td><?= htmlspecialchars($row['penulis']); ?></td>
+            <td><?= $row['stok']; ?></td>
 
-<br>
+            <td>
+                <a class="btn-edit"
+                   href="edit_buku.php?id=<?= $row['id']; ?>">
+                    Edit
+                </a>
 
-<a href="index.php">Kembali ke Halaman Utama</a>
+                <a class="btn-hapus"
+                   href="buku.php?hapus=<?= $row['id']; ?>"
+                   onclick="return confirm('Hapus buku ini?')">
+                    Hapus
+                </a>
+            </td>
+        </tr>
+        <?php endwhile; ?>
+
+    </table>
+
+    <a class="logout" href="index.php">
+        Kembali ke Dashboard
+    </a>
+
+</div>
 
 </body>
 </html>
