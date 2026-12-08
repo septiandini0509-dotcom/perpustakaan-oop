@@ -254,3 +254,57 @@ select {
     background: white;
     font-size: 14px;
 }
+
+/* HALAMAN PRAKTIKUM TRAIT */
+
+.halaman-tes-trait {
+    background: #f3effa;
+    padding: 30px 15px;
+    min-height: 100vh;
+}
+
+.container-trait {
+    max-width: 800px;
+    margin: auto;
+}
+
+.container-trait h1 {
+    text-align: center;
+    color: #5b4380;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #82738f;
+    margin-bottom: 30px;
+}
+
+.card-trait {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(70, 45, 100, 0.08);
+}
+
+.card-trait h2 {
+    color: #674b91;
+    border-bottom: 2px solid #e9dff5;
+    padding-bottom: 12px;
+}
+
+.card-trait h3 {
+    color: #8063a8;
+}
+
+.card-trait ul {
+    padding-left: 25px;
+    color: #555;
+    line-height: 1.9;
+}
+
+.card-trait li {
+    margin-bottom: 5px;
+}
+

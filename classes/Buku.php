@@ -2,14 +2,19 @@
 <?php
 
 require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/MencatatAktivitas.php';
 
 class Buku extends Database {
+
+    use MencatatAktivitas;
 
     public function __construct() {
         parent::__construct();
     }
 
     public function tampilkanBuku() {
+        $this->catatAktivitas("Menampilkan daftar buku");
+
         $sql = "SELECT * FROM buku";
         return $this->conn->query($sql);
     }
@@ -21,7 +26,13 @@ class Buku extends Database {
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ssi", $judul, $penulis, $stok);
 
-        return $stmt->execute();
+        $hasil = $stmt->execute();
+
+        if ($hasil) {
+            $this->catatAktivitas("Menambahkan buku: " . $judul);
+        }
+
+        return $hasil;
     }
 
     public function hapusBuku($id) {
@@ -30,19 +41,29 @@ class Buku extends Database {
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $id);
 
-        return $stmt->execute();
+        $hasil = $stmt->execute();
+
+        if ($hasil) {
+            $this->catatAktivitas("Menghapus buku dengan ID: " . $id);
+        }
+
+        return $hasil;
     }
 
-public function editBuku($id, $judul, $penulis, $stok) {
+    public function editBuku($id, $judul, $penulis, $stok) {
+        $sql = "UPDATE buku
+                SET judul = ?, penulis = ?, stok = ?
+                WHERE id = ?";
 
-    $sql = "UPDATE buku
-            SET judul = ?, penulis = ?, stok = ?
-            WHERE id = ?";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("ssii", $judul, $penulis, $stok, $id);
 
-    $stmt = $this->conn->prepare($sql);
-    $stmt->bind_param("ssii", $judul, $penulis, $stok, $id);
+        $hasil = $stmt->execute();
 
-    return $stmt->execute();
-}
+        if ($hasil) {
+            $this->catatAktivitas("Mengedit buku: " . $judul);
+        }
 
+        return $hasil;
+    }
 }
